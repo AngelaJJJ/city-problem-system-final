@@ -21,15 +21,15 @@ function Dashboard(){
 
     try{
 
-        // 1️⃣ tworzymy zgłoszenie
+        // tworzymy zgłoszenie
         const report = await createReport(title, description)
 
-        // 2️⃣ jeśli jest zdjęcie → upload
+        // jeśli jest zdjęcie → upload
         if(file){
             await uploadPhoto(report.id, file)
         }
 
-        // 3️⃣ pobieramy aktualną listę zależnie od roli
+        //  pobieramy aktualną listę zależnie od roli
         if(user.role === "Citizen"){
             const data = await getMyReports()
             setReports(data)
@@ -40,7 +40,7 @@ function Dashboard(){
             setReports(data)
         }
 
-        // 4️⃣ reset formularza
+        //  reset formularza
         setTitle("")
         setDescription("")
         setFile(null)
@@ -400,7 +400,7 @@ function Dashboard(){
             </b>
             </div>
 
-            {/* 🔥 DELETE */}
+            {/*  DELETE */}
             <button
             onClick={async ()=>{
                 if(confirm("Czy na pewno usunąć zgłoszenie?")){

@@ -18,7 +18,7 @@ public class ReportsController : ControllerBase
         _context = context;
     }
 
-    // 1️⃣ CREATE REPORT (Citizen)
+    //  CREATE REPORT (Citizen)
     [Authorize(Roles = "Citizen")]
     [HttpPost]
     public IActionResult CreateReport([FromBody] CreateReportRequest request)
@@ -40,7 +40,7 @@ public class ReportsController : ControllerBase
         return Ok(report);
     }
 
-    // 2️⃣ GET MY REPORTS (Citizen)
+    //  GET MY REPORTS (Citizen)
     [Authorize(Roles = "Citizen")]
     [HttpGet("my")]
     public IActionResult GetMyReports()
@@ -54,7 +54,7 @@ public class ReportsController : ControllerBase
         return Ok(reports);
     }
 
-    // 3️⃣ GET ALL REPORTS (Clerk + Admin)
+    //  GET ALL REPORTS (Clerk + Admin)
     [Authorize(Roles = "Clerk,Admin")]
     [HttpGet]
     public IActionResult GetAllReports()
@@ -64,7 +64,7 @@ public class ReportsController : ControllerBase
         return Ok(reports);
     }
 
-    // 4️⃣ UPDATE STATUS (Clerk + Admin)
+    //  UPDATE STATUS (Clerk + Admin)
     [Authorize(Roles = "Clerk,Admin")]
     [HttpPut("{id}/status")]
     public IActionResult UpdateStatus(int id, [FromBody] string status)
@@ -92,7 +92,7 @@ public class ReportsController : ControllerBase
         if (file == null || file.Length == 0)
             return BadRequest("File is empty");
 
-        // 🔒 LIMIT ROZMIARU (5 MB)
+        // LIMIT ROZMIARU (5 MB)
         const long maxFileSize = 5 * 1024 * 1024;
 
         if (file.Length > maxFileSize)
@@ -103,7 +103,7 @@ public class ReportsController : ControllerBase
         if (!IsValidImage(file))
             return BadRequest("Invalid image file");
 
-        // 🔒 BEZPIECZNA NAZWA PLIKU
+        // BEZPIECZNA NAZWA PLIKU
         var fileExtension = Path.GetExtension(file.FileName);
         var safeFileName = $"{Guid.NewGuid()}{fileExtension}";
 

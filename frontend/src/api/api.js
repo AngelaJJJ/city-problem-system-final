@@ -1,7 +1,7 @@
 const AUTH_API = "http://localhost:5041/api/auth"
 const REPORT_API = "http://localhost:5231/api"
 
-// 🔹 LOGIN
+//  LOGIN
 export async function login(email, password) {
 
   const response = await fetch(`${AUTH_API}/login`, {
@@ -23,7 +23,7 @@ export async function login(email, password) {
 }
 
 
-// 🔹 POBIERANIE ZGŁOSZEŃ UŻYTKOWNIKA
+// POBIERANIE ZGŁOSZEŃ UŻYTKOWNIKA
 export async function getMyReports() {
 
   const token = sessionStorage.getItem("token")
@@ -42,7 +42,7 @@ export async function getMyReports() {
 }
 
 
-// 🔹 TWORZENIE ZGŁOSZENIA
+// TWORZENIE ZGŁOSZENIA
 export async function createReport(title, description){
 
   const token = sessionStorage.getItem("token")
@@ -72,7 +72,7 @@ export async function createReport(title, description){
 }
 
 
-// 🔹 UPLOAD ZDJĘCIA
+//  UPLOAD ZDJĘCIA
 export async function uploadPhoto(reportId,file){
 
   const token = sessionStorage.getItem("token")

@@ -11,7 +11,7 @@ function UploadPhoto({ reportId }) {
 
     if (!selectedFile) return
 
-    // 🔒 walidacja typu pliku
+    // walidacja typu pliku
     const allowedTypes = ["image/jpeg", "image/png"]
 
     if (!allowedTypes.includes(selectedFile.type)) {
@@ -19,7 +19,7 @@ function UploadPhoto({ reportId }) {
       return
     }
 
-    // 🔒 walidacja rozmiaru (5MB)
+    //  walidacja rozmiaru (5MB)
     const maxSize = 5 * 1024 * 1024
 
     if (selectedFile.size > maxSize) {

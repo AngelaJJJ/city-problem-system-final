@@ -31,18 +31,19 @@ public class AuthController : ControllerBase
     [HttpPost("register")]
     public IActionResult Register(RegisterRequest request)
     {
-        // 🔒 WALIDACJA DANYCH
+        //  WALIDACJA DANYCH
         if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Password))
             return BadRequest("Email i hasło są wymagane.");
 
 
         if (request.Password.Length < 6)
             return BadRequest("Password too short");
-        // 🔒 SPRAWDZENIE CZY EMAIL JUŻ ISTNIEJE
+            
+        // SPRAWDZENIE CZY EMAIL JUŻ ISTNIEJE
         if (_context.Users.Any(u => u.Email == request.Email))
             return BadRequest("Email already exists");
 
-        // 🔒 HASH HASŁA
+        //  HASH HASŁA
         var passwordHash = BCrypt.Net.BCrypt.HashPassword(request.Password);
 
         var user = new User
