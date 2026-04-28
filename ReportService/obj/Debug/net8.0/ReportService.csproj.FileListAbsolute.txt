@@ -1,11 +1,3 @@
-C:\Users\jurek\.vscode\city-problem-system\ReportService\obj\Debug\net8.0\ReportService.csproj.AssemblyReference.cache
-C:\Users\jurek\.vscode\city-problem-system\ReportService\obj\Debug\net8.0\rpswa.dswa.cache.json
-C:\Users\jurek\.vscode\city-problem-system\ReportService\obj\Debug\net8.0\ReportService.GeneratedMSBuildEditorConfig.editorconfig
-C:\Users\jurek\.vscode\city-problem-system\ReportService\obj\Debug\net8.0\ReportService.AssemblyInfoInputs.cache
-C:\Users\jurek\.vscode\city-problem-system\ReportService\obj\Debug\net8.0\ReportService.AssemblyInfo.cs
-C:\Users\jurek\.vscode\city-problem-system\ReportService\obj\Debug\net8.0\ReportService.csproj.CoreCompileInputs.cache
-C:\Users\jurek\.vscode\city-problem-system\ReportService\obj\Debug\net8.0\ReportService.MvcApplicationPartsAssemblyInfo.cs
-C:\Users\jurek\.vscode\city-problem-system\ReportService\obj\Debug\net8.0\ReportService.MvcApplicationPartsAssemblyInfo.cache
 C:\Users\jurek\.vscode\city-problem-system\ReportService\bin\Debug\net8.0\appsettings.Development.json
 C:\Users\jurek\.vscode\city-problem-system\ReportService\bin\Debug\net8.0\appsettings.json
 C:\Users\jurek\.vscode\city-problem-system\ReportService\bin\Debug\net8.0\ReportService.staticwebassets.runtime.json
@@ -99,6 +91,15 @@ C:\Users\jurek\.vscode\city-problem-system\ReportService\bin\Debug\net8.0\ru\Mic
 C:\Users\jurek\.vscode\city-problem-system\ReportService\bin\Debug\net8.0\tr\Microsoft.CodeAnalysis.Workspaces.resources.dll
 C:\Users\jurek\.vscode\city-problem-system\ReportService\bin\Debug\net8.0\zh-Hans\Microsoft.CodeAnalysis.Workspaces.resources.dll
 C:\Users\jurek\.vscode\city-problem-system\ReportService\bin\Debug\net8.0\zh-Hant\Microsoft.CodeAnalysis.Workspaces.resources.dll
+C:\Users\jurek\.vscode\city-problem-system\ReportService\obj\Debug\net8.0\ReportService.csproj.AssemblyReference.cache
+C:\Users\jurek\.vscode\city-problem-system\ReportService\obj\Debug\net8.0\rpswa.dswa.cache.json
+C:\Users\jurek\.vscode\city-problem-system\ReportService\obj\Debug\net8.0\ReportService.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\jurek\.vscode\city-problem-system\ReportService\obj\Debug\net8.0\ReportService.AssemblyInfoInputs.cache
+C:\Users\jurek\.vscode\city-problem-system\ReportService\obj\Debug\net8.0\ReportService.AssemblyInfo.cs
+C:\Users\jurek\.vscode\city-problem-system\ReportService\obj\Debug\net8.0\ReportService.csproj.CoreCompileInputs.cache
+C:\Users\jurek\.vscode\city-problem-system\ReportService\obj\Debug\net8.0\ReportService.MvcApplicationPartsAssemblyInfo.cs
+C:\Users\jurek\.vscode\city-problem-system\ReportService\obj\Debug\net8.0\ReportService.MvcApplicationPartsAssemblyInfo.cache
+C:\Users\jurek\.vscode\city-problem-system\ReportService\obj\Debug\net8.0\ReportService.sourcelink.json
 C:\Users\jurek\.vscode\city-problem-system\ReportService\obj\Debug\net8.0\rjimswa.dswa.cache.json
 C:\Users\jurek\.vscode\city-problem-system\ReportService\obj\Debug\net8.0\rjsmrazor.dswa.cache.json
 C:\Users\jurek\.vscode\city-problem-system\ReportService\obj\Debug\net8.0\rjsmcshtml.dswa.cache.json

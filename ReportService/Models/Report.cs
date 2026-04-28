@@ -21,5 +21,8 @@ public class Report
     public DateTime CreatedAt { get; set; }
    
     public string? PhotoUrl { get; set; }
+    [Required]
+    [MaxLength(100)] 
+    public string Location { get; set; } = string.Empty;
     
 }

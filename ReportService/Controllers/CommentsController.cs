@@ -11,8 +11,8 @@ namespace ReportService.Controllers;
 [Authorize]
 public class CommentsController : ControllerBase
 {
-    private readonly AppDbContext _context;
-
+    private readonly AppDbContext _context;//dostęp do bazy
+    // gotowy obiekt bazy danych
     public CommentsController(AppDbContext context)
     {
         _context = context;
@@ -21,12 +21,12 @@ public class CommentsController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetComments(int reportId)
     {
-        var comments = await _context.Comments
-            .Where(c => c.ReportId == reportId)
-            .OrderBy(c => c.CreatedAt)
-            .ToListAsync();
+        var comments = await _context.Comments// bierzemy tabelę kom
+            .Where(c => c.ReportId == reportId)//wybieramy komentarze do tego zgloszenia
+            .OrderBy(c => c.CreatedAt)//sortowanie od najstarszego
+            .ToListAsync();//pobieramy dane z bazy
 
-        return Ok(comments);
+        return Ok(comments);//wysylamy na front
     }
 
     [HttpPost]
@@ -40,15 +40,18 @@ public class CommentsController : ControllerBase
         if (report == null)
             return NotFound("Zgłoszenie nie istnieje.");
 
-        var userEmail = User.Identity?.Name ?? "unknown";
+        if (request.Content.Length > 300)
+            return BadRequest("Komentarz może mieć max 300 znaków");
 
-        var comment = new Comment
+        var userEmail = User.Identity?.Name ?? "unknown";// bierzemy email z tokena
+
+        var comment = new Comment // tworzymy nowy komenatrz
         {
             ReportId = reportId,
             Content = request.Content,
             CreatedBy = userEmail
         };
-
+        // zapisujemy do bazy
         _context.Comments.Add(comment);
         await _context.SaveChangesAsync();
 

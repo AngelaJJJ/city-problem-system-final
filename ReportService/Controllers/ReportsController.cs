@@ -8,7 +8,7 @@ namespace ReportService.Controllers;
 
 [ApiController]
 [Route("api/reports")]
-
+//klasa obslugujaca zgloszenie
 public class ReportsController : ControllerBase
 {
     private readonly AppDbContext _context;
@@ -18,22 +18,27 @@ public class ReportsController : ControllerBase
         _context = context;
     }
 
-    //  CREATE REPORT (Citizen)
+    //  tworzenie zgłoszenia (Citizen)
     [Authorize(Roles = "Citizen")]
     [HttpPost]
+    //fornt wysyla dane, ktore trafiaja do request
     public IActionResult CreateReport([FromBody] CreateReportRequest request)
     {
-        var email = User.Identity?.Name;
+        if (!ModelState.IsValid)   // czy dane są poprawne
+            return BadRequest(ModelState);
 
-        var report = new Report
+        var email = User.Identity?.Name;//pobieramy email z tokena
+
+        var report = new Report // nowe zgloszenie
         {
             Title = request.Title,
             Description = request.Description,
+            Location = request.Location, 
             CreatedBy = email,
-            Status = "Open",
+            Status = "Unread",
             CreatedAt = DateTime.UtcNow
         };
-
+        //zapis do bazy
         _context.Reports.Add(report);
         _context.SaveChanges();
 
@@ -45,13 +50,13 @@ public class ReportsController : ControllerBase
     [HttpGet("my")]
     public IActionResult GetMyReports()
     {
-        var email = User.Identity?.Name;
+        var email = User.Identity?.Name;// kto jest zalogowany
 
         var reports = _context.Reports
-            .Where(r => r.CreatedBy == email)
-            .ToList();
+            .Where(r => r.CreatedBy == email) // tylko moje zgloszenia
+            .ToList();//pobierz z bazy
 
-        return Ok(reports);
+        return Ok(reports);// wyslij na front
     }
 
     //  GET ALL REPORTS (Clerk + Admin)
@@ -59,7 +64,7 @@ public class ReportsController : ControllerBase
     [HttpGet]
     public IActionResult GetAllReports()
     {
-        var reports = _context.Reports.OrderByDescending(r => r.Id).ToList();
+        var reports = _context.Reports.OrderByDescending(r => r.Id).ToList();//najnowsze od góry
 
         return Ok(reports);
     }
@@ -69,12 +74,12 @@ public class ReportsController : ControllerBase
     [HttpPut("{id}/status")]
     public IActionResult UpdateStatus(int id, [FromBody] string status)
     {
-        var report = _context.Reports.FirstOrDefault(r => r.Id == id);
+        var report = _context.Reports.FirstOrDefault(r => r.Id == id);//znajdz zgloszenie
 
-        if (report == null)
+        if (report == null) // jak nie istnieje to zwroc blad
             return NotFound();
 
-        report.Status = status;
+        report.Status = status;//zmiana statusu
 
         _context.SaveChanges();
 
@@ -84,39 +89,39 @@ public class ReportsController : ControllerBase
     [HttpPost("{id}/photo")]
     public async Task<IActionResult> UploadPhoto(int id, IFormFile file)
     {
-        var report = _context.Reports.FirstOrDefault(r => r.Id == id);
+        var report = _context.Reports.FirstOrDefault(r => r.Id == id);// szukamy zgloszenia o danym id
 
-         if (report == null)
+         if (report == null) // czy zgloszenie istnieje
         return NotFound("Report not found");
 
-        if (file == null || file.Length == 0)
+        if (file == null || file.Length == 0)// czy plik zostal wyslany i czy pusty
             return BadRequest("File is empty");
 
         // LIMIT ROZMIARU (5 MB)
         const long maxFileSize = 5 * 1024 * 1024;
 
-        if (file.Length > maxFileSize)
+        if (file.Length > maxFileSize)// blokuj jak za duzy plik
             return BadRequest("File size exceeds 5MB");
 
         
 
-        if (!IsValidImage(file))
+        if (!IsValidImage(file))// sprawdza czy to na pewno obraz
             return BadRequest("Invalid image file");
 
         // BEZPIECZNA NAZWA PLIKU
-        var fileExtension = Path.GetExtension(file.FileName);
-        var safeFileName = $"{Guid.NewGuid()}{fileExtension}";
+        var fileExtension = Path.GetExtension(file.FileName);// pobierz rozszerzenie
+        var safeFileName = $"{Guid.NewGuid()}{fileExtension}";//generuj bezpieczna nazwę
 
-        var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "uploads");
+        var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "uploads");//tworzymy ścieżke
 
         if (!Directory.Exists(uploadsFolder))
-            Directory.CreateDirectory(uploadsFolder);
+            Directory.CreateDirectory(uploadsFolder);//utworz folder jak nie istnieje
 
-        var filePath = Path.Combine(uploadsFolder, safeFileName);
+        var filePath = Path.Combine(uploadsFolder, safeFileName);//pelna sciezka do pliku
 
-        using (var stream = new FileStream(filePath, FileMode.Create))
+        using (var stream = new FileStream(filePath, FileMode.Create))//otwieramy plik do zapisu
         {
-            await file.CopyToAsync(stream);
+            await file.CopyToAsync(stream);//zapisz plik na dysku
         }
 
         // zapis ścieżki w bazie
@@ -126,27 +131,32 @@ public class ReportsController : ControllerBase
 
         return Ok(report);
     }
+
     [HttpDelete("{id}")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeleteReport(int id)
     {
-        var report = await _context.Reports.FindAsync(id);
+        var report = await _context.Reports.FindAsync(id);//szukamy zgloszenia w bazie
 
-        if (report == null)
+        if (report == null)//jak nie ma to blad
             return NotFound();
 
-        _context.Reports.Remove(report);
+        _context.Reports.Remove(report);//usuwamy
+       //zapisujemy zmiany w bazie
         await _context.SaveChangesAsync();
 
         return NoContent();
     }
+    //metoda sprawdzajaca typ pliku
     private bool IsValidImage(IFormFile file)
     {
+        //tworzy liste poprawnych formatow
         var signatures = new Dictionary<string, List<byte[]>>
         {
+            //dodajemy wzorce
             { "image/jpeg", new List<byte[]>
                 {
-                    new byte[] { 0xFF, 0xD8, 0xFF }
+                    new byte[] { 0xFF, 0xD8, 0xFF }//pierwsze bajty pliku jpg
                 }
             },
             { "image/png", new List<byte[]>
@@ -156,16 +166,16 @@ public class ReportsController : ControllerBase
             }
         };
 
-        using var reader = new BinaryReader(file.OpenReadStream());
+        using var reader = new BinaryReader(file.OpenReadStream());//otwieramy plik jako dane binarne
 
-        var headerBytes = reader.ReadBytes(4);
+        var headerBytes = reader.ReadBytes(4);//bierzemy pierwsze 4 bajty
 
-        foreach (var format in signatures)
+        foreach (var format in signatures)//sprawdzamy kazdy format (jpg,png)
         {
-            foreach (var signature in format.Value)
+            foreach (var signature in format.Value)//sprawdzamy kazdy wzorzec
             {
                 if (headerBytes.Take(signature.Length).SequenceEqual(signature))
-                    return true;
+                    return true;// czy poczatek pliku to wzorzec
             }
         }
 

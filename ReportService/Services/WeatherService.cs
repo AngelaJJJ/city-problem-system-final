@@ -1,20 +1,31 @@
-using System.Net.Http.Json;
+using System.Text.Json;
 
 namespace ReportService.Services;
-
+// klasa pobierajaca pogode 
 public class WeatherService
 {
-    private readonly HttpClient _httpClient;
-
-    public WeatherService(HttpClient httpClient)
+    private readonly HttpClient _httpClient; //narzędzie do robienia zapytań HTTP
+    private readonly string _apiKey;// klucz do api pogodowego
+    
+    //konstruktor, HttpClient - do requestow, config - ustawienia (np klucz api)
+    public WeatherService(HttpClient httpClient, IConfiguration config)
     {
-        _httpClient = httpClient;
+        _httpClient = httpClient;// zapisujemy klienta http
+        _apiKey = config["Weather:ApiKey"];//pobieramy klucz z appsettings.json
     }
-
-    public async Task<object?> GetWeather(string city)
+    // metoda przyjmuje miasto i zwraca dane pogodowe
+    public async Task<object> GetWeather(string city)
     {
-        var url = $"https://api.openweathermap.org/data/2.5/weather?q={city}&appid=API_KEY&units=metric";
+        // budujemy link do api
+        var url = $"https://api.openweathermap.org/data/2.5/weather?q={city}&appid={_apiKey}&units=metric";
+        // wysylamy zapytanie do api
+        var response = await _httpClient.GetAsync(url);
 
-        return await _httpClient.GetFromJsonAsync<object>(url);
+        if (!response.IsSuccessStatusCode)// jak api nie dziala to zwraca blad
+            return null;
+        // api zwraca tekst
+        var json = await response.Content.ReadAsStringAsync();
+        //zamieniamy tekst na obiekt C#
+        return JsonSerializer.Deserialize<object>(json);
     }
 }
