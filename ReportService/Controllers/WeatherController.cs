@@ -5,12 +5,12 @@ namespace ReportService.Controllers;
 
 [ApiController]
 [Route("api/weather")]
-//klasa obslugujaca pogode
+//klasa obslugujaca poboeranie pogody i komunikacje z zewnetrznym api 
 public class WeatherController : ControllerBase
 {
     // coś co pobiera pogode, bo controller tego nie robi sam
     private readonly WeatherService _weatherService;
-
+    //ASP.NET automatycznie przekazuje gotowy WeatherService
     public WeatherController(WeatherService weatherService)
     {
         _weatherService = weatherService;

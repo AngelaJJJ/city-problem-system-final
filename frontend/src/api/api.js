@@ -4,25 +4,36 @@ const REPORT_API = "http://localhost:5231/api" // zgloszenia + pogoda
 
 //  LOGIN
 export async function login(email, password) {
+  try {
+    const response = await fetch(`${AUTH_API}/login`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        email,
+        password
+      })
+    });
 
-  const response = await fetch(`${AUTH_API}/login`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      email,
-      password
-    })
-  });
+    if (!response.ok) {
+      const text = await response.text();
+      throw new Error(text);
+    }
 
-  // 🔥 KLUCZOWA ZMIANA
-  if (!response.ok) {
-    const text = await response.text(); // bierzemy komunikat z backendu
-    throw new Error(text); // przekazujemy go dalej
+    return await response.json();
   }
+  catch (err) {
 
-  return await response.json();
+    // jeśli backend zwrócił swój komunikat
+    if (err.message)
+      throw err;
+
+    // jeśli faktycznie nie ma połączenia z serwerem
+    throw new Error(
+      "Serwer jest obecnie niedostępny. Spróbuj ponownie później."
+    );
+  }
 }
 
 

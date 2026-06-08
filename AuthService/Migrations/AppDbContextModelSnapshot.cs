@@ -46,6 +46,9 @@ namespace AuthService.Migrations
                     b.Property<bool>("IsEmailConfirmed")
                         .HasColumnType("boolean");
 
+                    b.Property<int>("LockoutCount")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime?>("LockoutEnd")
                         .HasColumnType("timestamp with time zone");
 

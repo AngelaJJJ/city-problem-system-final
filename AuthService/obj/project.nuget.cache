@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "GAjyRvyXg6g=",
+  "dgSpecHash": "vGdI7jSnnvE=",
   "success": true,
-  "projectFilePath": "C:\\Users\\jurek\\.vscode\\city-problem-system\\AuthService\\AuthService.csproj",
+  "projectFilePath": "C:\\Users\\jurek\\Desktop\\city-problem-system\\AuthService\\AuthService.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\jurek\\.nuget\\packages\\bcrypt.net-next\\4.1.0\\bcrypt.net-next.4.1.0.nupkg.sha512",
     "C:\\Users\\jurek\\.nuget\\packages\\humanizer.core\\2.14.1\\humanizer.core.2.14.1.nupkg.sha512",

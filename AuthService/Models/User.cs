@@ -15,9 +15,12 @@ public class User
     public DateTime CreatedAt { get; set; }
     // ograniczenie prób logowania   
     public int FailedLoginAttempts { get; set; } = 0;
-
+    //czas zakończenia blokady konta
     public DateTime? LockoutEnd { get; set; }
     public bool IsEmailConfirmed { get; set; } = false;
-
+    // token do aktywacji konta
     public string? EmailVerificationToken { get; set; }
+    // licznik wczesniejszych blokad konta
+    public int LockoutCount { get; set; } = 0;
+   
 }

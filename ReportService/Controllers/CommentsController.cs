@@ -6,6 +6,7 @@ using ReportService.Models;
 
 namespace ReportService.Controllers;
 
+//pobiera komentarze przypisane do konkretnego zgłoszenia
 [ApiController]
 [Route("api/reports/{reportId}/comments")]
 [Authorize]
@@ -17,7 +18,7 @@ public class CommentsController : ControllerBase
     {
         _context = context;
     }
-
+    // metoda pobierania komentarzy dla konkretnego zgloszenia
     [HttpGet]
     public async Task<IActionResult> GetComments(int reportId)
     {
@@ -28,13 +29,15 @@ public class CommentsController : ControllerBase
 
         return Ok(comments);//wysylamy na front
     }
-
+    
+    // metoda dodawania komentarzy
+    //przyjmuje ID zgłoszenia, przyjmuje komentarz z body requestu.
     [HttpPost]
     public async Task<IActionResult> AddComment(int reportId, [FromBody] Comment request)
     {
         if (string.IsNullOrWhiteSpace(request.Content))
             return BadRequest("Komentarz nie może być pusty.");
-
+        // czy zgloszenie istnieje
         var report = await _context.Reports.FindAsync(reportId);
 
         if (report == null)
@@ -47,9 +50,9 @@ public class CommentsController : ControllerBase
 
         var comment = new Comment // tworzymy nowy komenatrz
         {
-            ReportId = reportId,
-            Content = request.Content,
-            CreatedBy = userEmail
+            ReportId = reportId,//powiązanie komentarza ze zgłoszeniem
+            Content = request.Content,//tresc
+            CreatedBy = userEmail//autor pobrany z tokena
         };
         // zapisujemy do bazy
         _context.Comments.Add(comment);

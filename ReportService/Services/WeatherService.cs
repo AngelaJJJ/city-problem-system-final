@@ -4,8 +4,8 @@ namespace ReportService.Services;
 // klasa pobierajaca pogode 
 public class WeatherService
 {
-    private readonly HttpClient _httpClient; //narzędzie do robienia zapytań HTTP
-    private readonly string _apiKey;// klucz do api pogodowego
+    private readonly HttpClient _httpClient; //obiekt do robienia zapytań HTTP
+    private readonly string _apiKey;// przechowuje klucz do api pogodowego
     
     //konstruktor, HttpClient - do requestow, config - ustawienia (np klucz api)
     public WeatherService(HttpClient httpClient, IConfiguration config)
@@ -25,7 +25,7 @@ public class WeatherService
             return null;
         // api zwraca tekst
         var json = await response.Content.ReadAsStringAsync();
-        //zamieniamy tekst na obiekt C#
+        //zamieniamy tekst na obiekt C#(deserializacja)
         return JsonSerializer.Deserialize<object>(json);
     }
 }

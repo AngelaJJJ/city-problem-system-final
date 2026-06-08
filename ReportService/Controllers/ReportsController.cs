@@ -11,8 +11,9 @@ namespace ReportService.Controllers;
 //klasa obslugujaca zgloszenie
 public class ReportsController : ControllerBase
 {
+    // obiekt komunikujacy sie z baza danych
     private readonly AppDbContext _context;
-
+    // przekazanie gotowego kontekstu bazy
     public ReportsController(AppDbContext context)
     {
         _context = context;
@@ -50,7 +51,7 @@ public class ReportsController : ControllerBase
     [HttpGet("my")]
     public IActionResult GetMyReports()
     {
-        var email = User.Identity?.Name;// kto jest zalogowany
+        var email = User.Identity?.Name;// pobiera kto jest zalogowany
 
         var reports = _context.Reports
             .Where(r => r.CreatedBy == email) // tylko moje zgloszenia
@@ -64,12 +65,13 @@ public class ReportsController : ControllerBase
     [HttpGet]
     public IActionResult GetAllReports()
     {
+        // najnowsze zgloszenia pierwsze 
         var reports = _context.Reports.OrderByDescending(r => r.Id).ToList();//najnowsze od góry
 
         return Ok(reports);
     }
 
-    //  UPDATE STATUS (Clerk + Admin)
+    //  zmiana statusu (Clerk + Admin)
     [Authorize(Roles = "Clerk,Admin")]
     [HttpPut("{id}/status")]
     public IActionResult UpdateStatus(int id, [FromBody] string status)
@@ -85,8 +87,11 @@ public class ReportsController : ControllerBase
 
         return Ok(report);
     }
+    
+    //upload zdjecia
     [Authorize(Roles = "Citizen")]
     [HttpPost("{id}/photo")]
+    //przyjmowanie pliku wysalnego z frontendu
     public async Task<IActionResult> UploadPhoto(int id, IFormFile file)
     {
         var report = _context.Reports.FirstOrDefault(r => r.Id == id);// szukamy zgloszenia o danym id
@@ -131,7 +136,7 @@ public class ReportsController : ControllerBase
 
         return Ok(report);
     }
-
+    //usuwanie zgloszenia
     [HttpDelete("{id}")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeleteReport(int id)
@@ -147,6 +152,7 @@ public class ReportsController : ControllerBase
 
         return NoContent();
     }
+
     //metoda sprawdzajaca typ pliku
     private bool IsValidImage(IFormFile file)
     {
@@ -165,8 +171,8 @@ public class ReportsController : ControllerBase
                 }
             }
         };
-
-        using var reader = new BinaryReader(file.OpenReadStream());//otwieramy plik jako dane binarne
+        //otwieramy plik jako dane binarne
+        using var reader = new BinaryReader(file.OpenReadStream());
 
         var headerBytes = reader.ReadBytes(4);//bierzemy pierwsze 4 bajty
 

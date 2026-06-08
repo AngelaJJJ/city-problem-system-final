@@ -3044,11 +3044,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\jurek\\.vscode\\city-problem-system\\AuthService\\AuthService.csproj",
+      "projectUniqueName": "C:\\Users\\jurek\\Desktop\\city-problem-system\\AuthService\\AuthService.csproj",
       "projectName": "AuthService",
-      "projectPath": "C:\\Users\\jurek\\.vscode\\city-problem-system\\AuthService\\AuthService.csproj",
+      "projectPath": "C:\\Users\\jurek\\Desktop\\city-problem-system\\AuthService\\AuthService.csproj",
       "packagesPath": "C:\\Users\\jurek\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\jurek\\.vscode\\city-problem-system\\AuthService\\obj\\",
+      "outputPath": "C:\\Users\\jurek\\Desktop\\city-problem-system\\AuthService\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "C:\\Users\\jurek\\AppData\\Roaming\\NuGet\\NuGet.Config"

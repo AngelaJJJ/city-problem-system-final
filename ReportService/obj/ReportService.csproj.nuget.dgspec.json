@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\jurek\\.vscode\\city-problem-system\\ReportService\\ReportService.csproj": {}
+    "C:\\Users\\jurek\\Desktop\\city-problem-system\\ReportService\\ReportService.csproj": {}
   },
   "projects": {
-    "C:\\Users\\jurek\\.vscode\\city-problem-system\\ReportService\\ReportService.csproj": {
+    "C:\\Users\\jurek\\Desktop\\city-problem-system\\ReportService\\ReportService.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\jurek\\.vscode\\city-problem-system\\ReportService\\ReportService.csproj",
+        "projectUniqueName": "C:\\Users\\jurek\\Desktop\\city-problem-system\\ReportService\\ReportService.csproj",
         "projectName": "ReportService",
-        "projectPath": "C:\\Users\\jurek\\.vscode\\city-problem-system\\ReportService\\ReportService.csproj",
+        "projectPath": "C:\\Users\\jurek\\Desktop\\city-problem-system\\ReportService\\ReportService.csproj",
         "packagesPath": "C:\\Users\\jurek\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\jurek\\.vscode\\city-problem-system\\ReportService\\obj\\",
+        "outputPath": "C:\\Users\\jurek\\Desktop\\city-problem-system\\ReportService\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\jurek\\AppData\\Roaming\\NuGet\\NuGet.Config"

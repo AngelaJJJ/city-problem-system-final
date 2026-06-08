@@ -55,6 +55,20 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 // budujemy aplikacje
 var app = builder.Build();
 
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler(errorApp =>
+    {
+        errorApp.Run(async context =>
+        {
+            context.Response.StatusCode = 500;
+
+            await context.Response.WriteAsync(
+                "Wystąpił błąd systemu. Spróbuj ponownie później.");
+        });
+    });
+}
+
 app.UseCors("frontend");
 
 app.UseSwagger();

@@ -8,6 +8,8 @@ using System.Text;//kodowanie
 using Microsoft.AspNetCore.Authorization;//autoryzacja
 using System.Net;
 using System.Net.Mail;
+using AuthService.Services;
+
 
 namespace AuthService.Controllers;
 
@@ -35,29 +37,35 @@ public class AuthController : ControllerBase
     [HttpPost("register")]
     public IActionResult Register(RegisterRequest request)
     {
-        //walidacja czy pola nie są puste
+        //walidacja czy pola nie są puste lub czy nie zawierają tylko spacji
         if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Password))
             return BadRequest("Email i hasło są wymagane.");
         //minimalna długość hasła
-        if (request.Password.Length < 6)
+        if (request.Password.Length < 8)
             return BadRequest("Password too short");
         //prosta walidacja emaila
         if (!request.Email.Contains("@"))
             return BadRequest("Niepoprawny email");
-
+        
+        //generowanie unikalnego tokena do potwierdzenia emaila
         var token = Guid.NewGuid().ToString();
-        //  NORMALIZACJA EMAILA
+        //  normalizacja emaila (usuwa spacje, zamienia litery na małe)
         var email = request.Email.Trim().ToLower();
+        // pobieramy użytkownika z bazy, odszyfr emaila z bazy i porownanie go z wpisanym w rejestracji
+        var exists = _context.Users
+            .ToList()
+            .Any(u =>
+                EncryptionService.Decrypt(u.Email)
+                    .ToLower() == email);
 
-        //  sprawdzamy czy email już istnieje
-        if (_context.Users.Any(u => u.Email.ToLower() == email))
+        if (exists)
             return BadRequest("Email already exists");
        // hashowanie hasla
         var passwordHash = BCrypt.Net.BCrypt.HashPassword(request.Password);
         //tworzymy nowego użytkownika
         var user = new User
         {
-            Email = email,
+            Email = EncryptionService.Encrypt(email),
             PasswordHash = passwordHash,
             Role = "Citizen",
             CreatedAt = DateTime.UtcNow,
@@ -68,10 +76,10 @@ public class AuthController : ControllerBase
        //zapis do bazy
         _context.Users.Add(user);
         _context.SaveChanges();
-
+        // tworzenie linku aktywacyjnego zawierajacego token
         var link = $"http://localhost:5041/api/auth/verify?token={token}";
 
-        // 🔥 WYSYŁKA MAILA
+        //  konfig maila smtp 
         var smtp = new SmtpClient("smtp.gmail.com", 587)
         {
             Credentials = new NetworkCredential("problemy599@gmail.com", "uglx hyhk dyda usnh"),
@@ -86,6 +94,7 @@ public class AuthController : ControllerBase
             IsBodyHtml = false
         };
 
+        //dodanie odbiorcy wiadomosci
         mail.To.Add(email);
 
         smtp.Send(mail);
@@ -96,16 +105,26 @@ public class AuthController : ControllerBase
     [HttpPost("login")]
     public IActionResult Login(LoginRequest request)
     {
+        try
+        {
         // normalizacja emaila
         var email = request.Email.Trim().ToLower();
 
         // szukamy użytkownika
-        var user = _context.Users
-            .FirstOrDefault(u => u.Email.ToLower() == email);
-
+        var users = _context.Users.ToList();
+        // szukamy pierwszego z listy
+        var user = users.FirstOrDefault(u =>
+            EncryptionService.Decrypt(u.Email)
+                .ToLower() == email);
+        
         // jeśli nie istnieje (nie zdradzamy szczegółów)
         if (user == null)
             return Unauthorized("Invalid email or password");
+        if (user.Role == "Admin" || user.Role == "Clerk")
+        {
+            user.IsEmailConfirmed = true;
+        }
+        // czy uzytkownik potwierdzil email
         if (!user.IsEmailConfirmed)
             return Unauthorized("Confirm your email first");
 
@@ -118,15 +137,25 @@ public class AuthController : ControllerBase
         {
             user.FailedLoginAttempts++;
 
-            // jeśli za dużo prób → blokada
            if (user.FailedLoginAttempts >= 3)
-           {
-              user.LockoutEnd = DateTime.UtcNow.AddMinutes(5);
+            {
+                user.LockoutCount++;
+
+                var lockMinutes = user.LockoutCount switch
+                {
+                    1 => 5,
+                    2 => 15,
+                    3 => 60,
+                    _ => 1440 // 24h
+                };
+
+                user.LockoutEnd = DateTime.UtcNow.AddMinutes(lockMinutes);
                 
-           }
+                user.FailedLoginAttempts = 0;
+            }
 
             _context.SaveChanges();
-
+        
             return Unauthorized("Invalid email or password");
         }
 
@@ -139,30 +168,47 @@ public class AuthController : ControllerBase
         // tworzymy dane użytkownika do tokena (claims)
         var claims = new[]
         {
-            new Claim(ClaimTypes.Name, user.Email),
+            //dodanie emaila do tokena jwt
+            new Claim(
+                ClaimTypes.Name,
+                EncryptionService.Decrypt(user.Email)
+            ),
+            //dodanie roli do tokena
             new Claim(ClaimTypes.Role, user.Role)
         };
 
         // klucz podpisu JWT
         var key = new SymmetricSecurityKey(
+            // pobranie klucza z appsetting.json
             Encoding.UTF8.GetBytes(_configuration["Jwt:Key"])
         );
-
+        //Ustawienie algorytmu podpisywania JWT:
         var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
         // tworzymy token
         var token = new JwtSecurityToken(
+            //kto wysyla token
             issuer: _configuration["Jwt:Issuer"],
+            //dla kogo token jest przeznaczony
             audience: _configuration["Jwt:Audience"],
+            //dodanie danych użytkownika do tokena
             claims: claims,
+            //token wazny przez godzinę
             expires: DateTime.UtcNow.AddHours(1),
+            //podpisanie tokena kluczem krypt
             signingCredentials: creds
         );
 
         var jwt = new JwtSecurityTokenHandler().WriteToken(token);
 
         return Ok(new { token = jwt });
+        }
+    catch (Exception ex)
+    {
+    return StatusCode(503, ex.Message);
     }
+}
+    
     //AKTUALNY USER
     [Authorize]
     [HttpGet("me")]
@@ -179,6 +225,7 @@ public class AuthController : ControllerBase
             role = role
         });
     }
+    //weryfikacja emaila
     [HttpGet("verify")]
     public IActionResult VerifyEmail(string token)
     {
@@ -189,6 +236,7 @@ public class AuthController : ControllerBase
             return BadRequest("Invalid token");
 
         user.IsEmailConfirmed = true;
+        //usuniecie tokena aktywacyjnego po uzyciu
         user.EmailVerificationToken = null;
 
         _context.SaveChanges();
