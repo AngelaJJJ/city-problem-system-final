@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Authorization;//autoryzacja (role, JWT)
 using Microsoft.AspNetCore.Mvc;// kontrolery API
 using Microsoft.EntityFrameworkCore;//operacje na bazie danych
 using AuthService.Data;// kontekst bazy danych
-using AuthService.Services;
+
 namespace AuthService.Controllers;
 
 [ApiController]
@@ -17,7 +17,7 @@ public class AdminController : ControllerBase
     {
         _context = context;// przypisanie kontekstu do pola
     }
-    // POBIERANIE UŻYTKOWNIKÓW 
+    //==================== POBIERANIE UŻYTKOWNIKÓW ====================
     [HttpGet]
     public async Task<IActionResult> GetUsers()
     {
@@ -49,19 +49,14 @@ public class AdminController : ControllerBase
         if (user == null)
             return NotFound();
         var currentUserEmail = User.Identity?.Name;
-        
+        // admin nie moze zmienic sobie roli
+        if (user.Email == currentUserEmail)
+            return BadRequest("Nie możesz zmienić swojej roli.");
+    
 
         //  blokujemy zmianę własnej roli
-
-        if (
-            EncryptionService.Decrypt(user.Email)
-            == currentUserEmail
-        )
-        {
-            return BadRequest(
-                "Nie możesz zmienić swojej roli."
-            );
-        }
+        if (user.Email == currentUserEmail)
+            return BadRequest("Nie możesz zmienić swojej roli.");
 
        //zmieniamy rolę użytkownika
         user.Role = role;

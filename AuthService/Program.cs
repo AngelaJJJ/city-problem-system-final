@@ -3,32 +3,28 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
-
 // tworzenie buildera aplikacji (start konfiguracji)
 var builder = WebApplication.CreateBuilder(args);
-//dodanie kontrolerów 
+//dodanie kontrolerów (API)
 builder.Services.AddControllers();
 
-//Swagger – dokumentacja API (do testów), pokazuje endpointy,
-//pozwala testować API w przeglądarce
+//Swagger – dokumentacja API (do testów)
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-//Tutaj konfiguruję Entity Framework i łączę aplikację z bazą PostgreSQL.
-//AddDbContext rejestruje AppDbContext, czyli klasę odpowiedzialną
-// za komunikację z bazą danych, a UseNpgsql ustawia PostgreSQL jako bazę.
-//Connection string pobierany jest z appsettings.json.
-
+// PostgreSQL
+//konfiguracja PostgreSQL
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// włączenie logowania JWT Bearer Authentication
+// JWT
+//konfiguracja autoryzacji JWT
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 .AddJwtBearer(options =>
 {
     options.TokenValidationParameters = new TokenValidationParameters
     {
-        // sprawdzamykto wystawił token
+        // sprawdzamy czy issuer (kto wystawił token) jest poprawny
         ValidateIssuer = true,
         // sprawdzamy czy audience (dla kogo token) jest poprawny
         ValidateAudience = true,
@@ -58,21 +54,6 @@ builder.Services.AddCors(options =>
 });
 // budujemy aplikację
 var app = builder.Build();
-
-if (!app.Environment.IsDevelopment())
-{
-    app.UseExceptionHandler(errorApp =>
-    {
-        errorApp.Run(async context =>
-        {
-            context.Response.StatusCode = 500;
-
-            await context.Response.WriteAsync(
-                "Wystąpił błąd systemu. Spróbuj ponownie później.");
-        });
-    });
-}
-//aktywacja polityki cors
 app.UseCors("frontend");
 // Swagger UI (testowanie API w przeglądarce)
 app.UseSwagger();
